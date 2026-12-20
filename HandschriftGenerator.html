@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><title>Meine Handschrift</title>
+<meta name="claude:search" content="Handschrift-Generator: Man zeichnet jeden Buchstaben einmal selbst und das Tool schreibt beliebigen Text in dieser Handschrift auf ein DIN-A4-Blatt (kariert, liniert oder blanko). Ähnlich wie ein Handwriting-Font-Maker.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f5f1;--fg:#1d1d1b;--card:#fff;--bd:#d9d6cc;--acc:#2f5bd8;--mut:#77756c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181b;--fg:#ececec;--card:#222428;--bd:#3a3d44;--acc:#7da2ff;--mut:#9a9ca3;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17181b;--fg:#ececec;--card:#222428;--bd:#3a3d44;--acc:#7da2ff;--mut:#9a9ca3;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:14px}
+h1{font-size:1.25rem;margin:4px 0 10px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+button,select,textarea,input{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:9px 14px;cursor:pointer}
+button.on,button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px}
+#grid{display:flex;flex-wrap:wrap;gap:5px}
+#grid button{padding:2px;width:42px;height:42px;line-height:0;position:relative}
+#grid button.sel{outline:3px solid var(--acc)}
+#grid canvas{width:36px;height:36px}
+#ed{width:100%;max-width:320px;aspect-ratio:1;touch-action:none;border:1px solid var(--bd);border-radius:12px;background:var(--card);display:block}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.mut{color:var(--mut);font-size:.9rem}
+textarea{width:100%;min-height:120px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px}
+.ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}
+.ctrl label{display:flex;flex-direction:column;gap:3px;font-size:.9rem}
+select{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:7px}
+input[type=color]{width:100%;height:36px;padding:0;border:1px solid var(--bd);border-radius:8px;background:none}
+#pages img{display:block;width:100%;max-width:794px;margin:0 auto 14px;border:1px solid var(--bd);box-shadow:0 2px 10px #0003;background:#fff}
+.hide{display:none}
+@media print{header,.tabs,.card,.mut,#miss{display:none!important}body{background:#fff}main{padding:0;max-width:none}#pages img{width:210mm;height:297mm;margin:0;border:0;box-shadow:none;page-break-after:always}@page{size:A4;margin:0}}
+</style></head><body><main>
+<header><h1>✍️ Meine Handschrift</h1></header>
+<div class="tabs"><button id="t1" class="on">1 · Buchstaben zeichnen</button><button id="t2">2 · Text schreiben</button></div>
+
+<section id="s1">
+ <div class="card"><div class="mut" id="prog"></div><div id="grid" style="margin-top:8px"></div></div>
+ <div class="card">
+  <div style="font-size:1.1rem;margin-bottom:8px">Zeichne: <b id="lab" style="font-size:1.6rem"></b></div>
+  <canvas id="ed"></canvas>
+  <div class="mut" style="margin-top:6px">Die Linien zeigen Oberlänge, x-Höhe, Grundlinie und Unterlänge. Schreibe auf die Grundlinie, dann sitzt später alles richtig. Es wird automatisch gespeichert.</div>
+  <div class="row"><button id="undo">↶ Rückgängig</button><button id="clr">Leeren</button><button id="nxt" class="pri">Nächstes Zeichen →</button></div>
+ </div>
+</section>
+
+<section id="s2" class="hide">
+ <div class="card">
+  <textarea id="txt">Hallo! Das ist meine eigene Handschrift, geschrieben vom Computer.</textarea>
+  <div class="ctrl">
+   <label>Papier<select id="paper"><option value="kariert">Kariert</option><option value="liniert">Liniert</option><option value="blanko">Blanko</option></select></label>
+   <label>Stiftfarbe<input type="color" id="ink" value="#1a3fa6"></label>
+   <label>Größe<input type="range" id="size" min="30" max="70" value="46"></label>
+   <label>Strichstärke<input type="range" id="pen" min="0.8" max="3" step="0.1" value="1.4"></label>
+   <label>Buchstabenabstand<input type="range" id="spc" min="0" max="0.25" step="0.01" value="0.04"></label>
+   <label>Natürlich (leichte Zufälligkeit)<input type="range" id="jit" min="0" max="1" step="0.05" value="0.5"></label>
+   <label id="pl">Zeilenabstand (nur blanko)<input type="range" id="pitch" min="26" max="60" value="34"></label>
+  </div>
+  <div id="miss" class="mut" style="margin-top:8px"></div>
+  <div class="mut" style="margin-top:6px">Zum Speichern: Seite lange drücken bzw. Rechtsklick → Bild speichern. Als PDF: oben beim Artefakt Export → PDF.</div>
+ </div>
+ <div id="pages"></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const CH=Array.from('abcdefghijklmnopqrstuvwxyzäöüßABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ0123456789.,!?:;-()"\'€');
+let G={};try{G=JSON.parse(localStorage.getItem('hw')||'{}')}catch(e){}
+function save(){try{localStorage.setItem('hw',JSON.stringify(G))}catch(e){}}
+const BL=.72;
+function drawStrokes(c,st,ox,oy,sc,lw){c.lineCap='round';c.lineJoin='round';c.lineWidth=lw;
+ for(const s of st){const P=s.map(p=>[p[0]*sc+ox,p[1]*sc+oy]);c.beginPath();c.moveTo(P[0][0],P[0][1]);
+  if(P.length==1)c.lineTo(P[0][0]+.01,P[0][1]);
+  else{for(let i=1;i<P.length-1;i++)c.quadraticCurveTo(P[i][0],P[i][1],(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2);c.lineTo(P[P.length-1][0],P[P.length-1][1])}
+  c.stroke()}}
+const fg=()=>getComputedStyle(document.body).color;
+/* Tabs */
+function tab(n){$('s1').classList.toggle('hide',n!=1);$('s2').classList.toggle('hide',n!=2);$('t1').classList.toggle('on',n==1);$('t2').classList.toggle('on',n==2);if(n==2)render()}
+$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
+/* Editor */
+const ed=$('ed'),ec=ed.getContext('2d'),S=320,D=window.devicePixelRatio||1;
+ed.width=ed.height=S*D;ec.scale(D,D);
+let cur=CH[0],strokes=[],drawing=false;
+function redraw(){ec.clearRect(0,0,S,S);
+ const gl=[[.25,'Oberlänge'],[.5,'x-Höhe'],[BL,'Grundlinie'],[.92,'Unterlänge']];
+ ec.font='11px system-ui';
+ for(const [y,t] of gl){ec.strokeStyle=y==BL?'#e0707099':'#8a8a8a55';ec.lineWidth=y==BL?1.5:1;ec.beginPath();ec.moveTo(0,y*S);ec.lineTo(S,y*S);ec.stroke();ec.fillStyle='#8a8a8a';ec.fillText(t,4,y*S-3)}
+ ec.strokeStyle=fg();drawStrokes(ec,strokes,0,0,S,5)}
+const pt=e=>{const r=ed.getBoundingClientRect();return[+((e.clientX-r.left)/r.width).toFixed(3),+((e.clientY-r.top)/r.height).toFixed(3)]};
+ed.addEventListener('pointerdown',e=>{e.preventDefault();ed.setPointerCapture(e.pointerId);drawing=true;strokes.push([pt(e)]);redraw()});
+ed.addEventListener('pointermove',e=>{if(!drawing)return;strokes[strokes.length-1].push(pt(e));redraw()});
+const up=()=>{if(!drawing)return;drawing=false;commit()};
+ed.addEventListener('pointerup',up);ed.addEventListener('pointercancel',up);
+function commit(){if(strokes.length)G[cur]=JSON.parse(JSON.stringify(strokes));else delete G[cur];save();thumb(cur);prog()}
+$('undo').onclick=()=>{strokes.pop();redraw();commit()};
+$('clr').onclick=()=>{strokes=[];redraw();commit()};
+$('nxt').onclick=()=>pick(CH[(CH.indexOf(cur)+1)%CH.length]);
+/* Zeichenliste */
+const btn={};
+function thumb(ch){const b=btn[ch],c=b.firstChild,x=c.getContext('2d');x.clearRect(0,0,72,72);
+ if(G[ch]){x.strokeStyle=fg();drawStrokes(x,G[ch],0,0,72,3)}else{x.fillStyle='#8a8a8a88';x.font='30px system-ui';x.textAlign='center';x.fillText(ch,36,48)}}
+for(const ch of CH){const b=document.createElement('button');const c=document.createElement('canvas');c.width=c.height=72;b.appendChild(c);b.onclick=()=>pick(ch);$('grid').appendChild(b);btn[ch]=b;thumb(ch)}
+function prog(){$('prog').textContent=Object.keys(G).length+' von '+CH.length+' Zeichen gezeichnet'}
+function pick(ch){cur=ch;strokes=G[ch]?JSON.parse(JSON.stringify(G[ch])):[];$('lab').textContent=ch;
+ for(const k in btn)btn[k].classList.toggle('sel',k==ch);redraw();prog()}
+pick(CH[0]);
+/* Schreiben */
+const W=794,H=1123;
+function mb(s){let r=s>>>0;return()=>{r+=0x6D2B79F5;let t=r;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+const bbox=st=>{let a=1,b=0;for(const s of st)for(const p of s){if(p[0]<a)a=p[0];if(p[0]>b)b=p[0]}return[a,b]};
+const norm=t=>t.replace(/[’‘]/g,"'").replace(/[„“”]/g,'"').replace(/[–—]/g,'-').replace(/\t/g,'  ');
+let timer;['txt','paper','ink','size','pen','spc','jit','pitch'].forEach(i=>$(i).addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(render,150)}));
+function render(){
+ if($('s2').classList.contains('hide'))return;
+ const size=+$('size').value,gap=size*$('spc').value,paper=$('paper').value,missing=new Set();
+ $('pl').style.display=paper=='blanko'?'':'none';
+ const cell=18.9,pitch=paper=='liniert'?30:paper=='kariert'?cell*2:+$('pitch').value;
+ const y0=paper=='liniert'?96:paper=='kariert'?cell*5:90,L=paper=='liniert'?78:62,R=W-46;
+ const adv=c=>{const g=G[c];if(!g){if(c!=' ')missing.add(c);return size*.3}const[a,b]=bbox(g);return(b-a)*size+gap};
+ const wl=w=>Array.from(w).reduce((s,c)=>s+adv(c),0);
+ const lines=[];
+ for(const para of norm($('txt').value).split('\n')){
+  let line=[],x=L;
+  for(const w of para.split(' ')){
+   if(!w){x+=size*.3;continue}
+   const ww=wl(w);
+   if(x+ww>R&&line.length){lines.push(line);line=[];x=L}
+   for(const c of w){line.push({c,x});x+=adv(c)}
+   x+=size*.3}
+  lines.push(line)}
+ const per=Math.floor((H-50-y0)/pitch)+1,pages=[];
+ for(let i=0;i<Math.max(lines.length,1);i+=per)pages.push(lines.slice(i,i+per));
+ const rnd=mb(7),j=+$('jit').value,box=$('pages');box.innerHTML='';
+ for(const pl of pages){
+  const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;const c=cv.getContext('2d');c.scale(2,2);
+  c.fillStyle='#fff';c.fillRect(0,0,W,H);c.lineWidth=.7;
+  if(paper=='kariert'){c.strokeStyle='#b9cfe8';c.beginPath();for(let x=0;x<=W;x+=cell){c.moveTo(x,0);c.lineTo(x,H)}for(let y=0;y<=H;y+=cell){c.moveTo(0,y);c.lineTo(W,y)}c.stroke()}
+  if(paper=='liniert'){c.strokeStyle='#9fc0e2';c.beginPath();for(let y=y0;y<H-30;y+=pitch){c.moveTo(0,y);c.lineTo(W,y)}c.stroke();c.strokeStyle='#e8a0a0';c.beginPath();c.moveTo(66,0);c.lineTo(66,H);c.stroke()}
+  c.strokeStyle=$('ink').value;
+  pl.forEach((ln,n)=>{const by=y0+n*pitch;
+   for(const{c:ch,x}of ln){const g=G[ch];if(!g)continue;const[a,b]=bbox(g),wd=(b-a)*size;
+    c.save();c.translate(x+wd/2,by+(rnd()-.5)*2.4*j);c.rotate((rnd()-.5)*.07*j);const k=1+(rnd()-.5)*.08*j;c.scale(k,k);
+    drawStrokes(c,g,-wd/2-a*size,-BL*size,size,+$('pen').value);c.restore()}});
+  const im=new Image();im.src=cv.toDataURL('image/png');im.alt='Seite';box.appendChild(im)}
+ $('miss').textContent=missing.size?'Noch nicht gezeichnet (wird als Lücke geschrieben): '+[...missing].join(' '):''}
+render();
+</script></body></html>
